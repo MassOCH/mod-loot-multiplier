@@ -31,19 +31,20 @@
 #        be parsed, or that name an item which does not exist, are skipped with
 #        a warning at startup rather than failing silently.
 #
-#        The default list is the Wrath emblem currencies plus Frozen Orb:
-#          49426  Emblem of Frost
-#          47241  Emblem of Triumph
-#          45624  Emblem of Conquest
-#          40753  Emblem of Valor
-#          40752  Emblem of Heroism
-#          43102  Frozen Orb
+#        The emblem currencies that actually drop on 3.3.5a are:
+#          49426  Emblem of Frost     (Icecrown Citadel)
+#          47241  Emblem of Triumph   (all earlier raids)
 #
-#        On a stock 3.3.5a database only Frost, Triumph and Frozen Orb actually
-#        drop -- patch 3.3 consolidated all pre-Icecrown raid emblems into
-#        Emblem of Triumph. Conquest, Valor and Heroism are listed so the
-#        setting still behaves if that content is ever restored; until then
-#        they are harmless no-ops.
+#        Those two cover every raid. Patch 3.3 consolidated the older raid
+#        emblems -- Heroism, Valor and Conquest -- into Emblem of Triumph, so
+#        Naxxramas, Ulduar and Trial of the Crusader all award Triumph and the
+#        older IDs have no loot table entries at all. Listing them would be a
+#        no-op on a stock database.
+#
+#        Prefer real currency here (item class 10, BagFamily 8192). Trade goods
+#        such as Frozen Orb are tempting to add, but they are tradeable, so
+#        multiplying them inflates the crafting economy rather than the rate at
+#        which players earn gear.
 #        Default: "" (empty, module inert)
 #
 #    Scope: creature loot only.

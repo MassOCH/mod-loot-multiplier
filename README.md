@@ -47,17 +47,28 @@ multiplier and item list can be tuned on a live server without a restart.
 ```
 LootMultiplier.Enable     = 1
 LootMultiplier.Multiplier = 2
-LootMultiplier.Items      = "49426,47241,45624,40753,40752,43102"
+LootMultiplier.Items      = "49426,47241"
 ```
 
 Unparsable entries and item IDs that do not exist are skipped with a warning at startup
 rather than failing silently, since the symptom of a typo is otherwise just "my setting
 did nothing".
 
-## Note on Wrath emblems
+## Choosing items
 
-On a stock 3.3.5a database only Emblem of Frost (49426), Emblem of Triumph (47241) and
-Frozen Orb (43102) actually drop. Patch 3.3 consolidated all pre-Icecrown raid emblems
-into Emblem of Triumph, so Conquest, Valor and Heroism have no loot table entries at all.
-They are included in the default list so the setting still behaves if that content is
-restored; until then they are harmless no-ops.
+Two emblem currencies cover every raid on 3.3.5a:
+
+| ID | Item | Covers |
+|----|------|--------|
+| 49426 | Emblem of Frost | Icecrown Citadel |
+| 47241 | Emblem of Triumph | Naxxramas, Ulduar, Trial of the Crusader |
+
+Patch 3.3 consolidated the older raid emblems — Heroism, Valor and Conquest — into
+Emblem of Triumph. Those IDs still exist as items but have no loot table entries, so
+adding them does nothing on a stock database.
+
+Prefer genuine currency: item `class = 10` with `BagFamily = 8192`. Trade goods are
+tempting to add — Frozen Orb is the obvious candidate — but they are tradeable, so
+multiplying them inflates the crafting economy rather than the rate at which players
+earn gear. That may be what you want, but it is a different decision from "more raid
+currency" and worth making deliberately.
