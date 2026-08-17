@@ -47,7 +47,7 @@ multiplier and item list can be tuned on a live server without a restart.
 ```
 LootMultiplier.Enable     = 1
 LootMultiplier.Multiplier = 2
-LootMultiplier.Items      = "49426,47241"
+LootMultiplier.Items      = "49426,47241,29434"
 ```
 
 Unparsable entries and item IDs that do not exist are skipped with a warning at startup
@@ -56,16 +56,25 @@ did nothing".
 
 ## Choosing items
 
-Two emblem currencies cover every raid on 3.3.5a:
+Every currency that actually drops from a boss on 3.3.5a:
 
-| ID | Item | Covers |
-|----|------|--------|
-| 49426 | Emblem of Frost | Icecrown Citadel |
-| 47241 | Emblem of Triumph | Naxxramas, Ulduar, Trial of the Crusader |
+| ID | Item | Boss entries | Covers |
+|----|------|--------------|--------|
+| 47241 | Emblem of Triumph | 145 | Naxxramas, Ulduar, Trial of the Crusader |
+| 29434 | Badge of Justice | 107 | Burning Crusade raids and heroics |
+| 43228 | Stone Keeper's Shard | 107 | Wrath 5-man dungeons — **not** raids |
+| 49426 | Emblem of Frost | 46 | Icecrown Citadel |
+| 43016 | Dalaran Cooking Award | 5 | cooking dailies |
+| 44990 | Champion's Seal | 1 | Argent Tournament |
 
-Patch 3.3 consolidated the older raid emblems — Heroism, Valor and Conquest — into
-Emblem of Triumph. Those IDs still exist as items but have no loot table entries, so
-adding them does nothing on a stock database.
+Patch 3.3 consolidated the older Wrath raid emblems — Heroism, Valor and Conquest —
+into Emblem of Triumph. Those IDs still exist as items but have no loot table entries,
+so adding them does nothing on a stock database.
+
+**Classic raids have no currency.** The badge system began in the Burning Crusade.
+Molten Core through Naxxramas-40 awarded direct drop loot, reputation and tier tokens;
+Zul'Gurub coins and Ahn'Qiraj scarabs are quest turn-ins rather than currency, so there
+is nothing to multiply for that era.
 
 Prefer genuine currency: item `class = 10` with `BagFamily = 8192`. Trade goods are
 tempting to add — Frozen Orb is the obvious candidate — but they are tradeable, so
