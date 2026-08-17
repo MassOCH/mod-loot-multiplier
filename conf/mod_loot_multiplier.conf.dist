@@ -1,0 +1,59 @@
+#
+# Copyright (C) 2016+ AzerothCore <www.azerothcore.org>, released under GNU AGPL v3 license: https://github.com/azerothcore/azerothcore-wotlk/blob/master/LICENSE-AGPL3
+#
+
+[worldserver]
+
+###############################################################################
+# LOOT MULTIPLIER
+#
+# Multiplies the dropped quantity of specific items at runtime, after the loot
+# template has been rolled. Nothing in creature_loot_template is modified, so
+# world database updates can never revert these values -- which is the reason
+# this exists as a module rather than as a SQL edit to the loot tables.
+#
+#    LootMultiplier.Enable
+#        Master switch. When disabled the module does nothing at all.
+#        Default: 0 (disabled)
+#
+#    LootMultiplier.Multiplier
+#        Whole-number factor applied to the dropped count of every item listed
+#        in LootMultiplier.Items. A value of 1 (or 0) leaves loot untouched.
+#
+#        The result is clamped twice: to the item's own maximum stack size, and
+#        to 255. The second clamp is not cosmetic -- the core stores a loot
+#        stack in a `uint8 count : 8` bitfield, so an unclamped larger value
+#        would wrap around and produce a smaller drop than before.
+#        Default: 1 (no change)
+#
+#    LootMultiplier.Items
+#        Comma separated item IDs to multiply. No spaces. Entries that cannot
+#        be parsed, or that name an item which does not exist, are skipped with
+#        a warning at startup rather than failing silently.
+#
+#        The default list is the Wrath emblem currencies plus Frozen Orb:
+#          49426  Emblem of Frost
+#          47241  Emblem of Triumph
+#          45624  Emblem of Conquest
+#          40753  Emblem of Valor
+#          40752  Emblem of Heroism
+#          43102  Frozen Orb
+#
+#        On a stock 3.3.5a database only Frost, Triumph and Frozen Orb actually
+#        drop -- patch 3.3 consolidated all pre-Icecrown raid emblems into
+#        Emblem of Triumph. Conquest, Valor and Heroism are listed so the
+#        setting still behaves if that content is ever restored; until then
+#        they are harmless no-ops.
+#        Default: "" (empty, module inert)
+#
+#    Scope: creature loot only.
+#        The underlying hook also fires for gameobject, fishing, disenchant,
+#        mail and container loot. Those are deliberately excluded: multiplying
+#        a currency obtained through them is not the intent, and disenchant in
+#        particular would become a dust duplicator.
+#
+###############################################################################
+
+LootMultiplier.Enable = 0
+LootMultiplier.Multiplier = 1
+LootMultiplier.Items = ""
