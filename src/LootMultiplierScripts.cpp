@@ -63,7 +63,9 @@ namespace
 class LootMultiplierWorldScript : public WorldScript
 {
 public:
-    LootMultiplierWorldScript() : WorldScript("LootMultiplierWorldScript") { }
+    LootMultiplierWorldScript() : WorldScript("LootMultiplierWorldScript", {
+        WORLDHOOK_ON_AFTER_CONFIG_LOAD
+    }) { }
 
     void OnAfterConfigLoad(bool /*reload*/) override
     {
@@ -74,7 +76,9 @@ public:
 class LootMultiplierMiscScript : public MiscScript
 {
 public:
-    LootMultiplierMiscScript() : MiscScript("LootMultiplierMiscScript") { }
+    LootMultiplierMiscScript() : MiscScript("LootMultiplierMiscScript", {
+        MISCHOOK_ON_AFTER_LOOT_TEMPLATE_PROCESS
+    }) { }
 
     void OnAfterLootTemplateProcess(Loot* loot, LootTemplate const* /*tab*/, LootStore const& store,
                                     Player* /*lootOwner*/, bool /*personal*/, bool /*noEmptyError*/,
