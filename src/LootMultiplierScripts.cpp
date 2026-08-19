@@ -22,6 +22,10 @@ namespace
     uint32 _multiplier = 1;
     std::unordered_set<uint32> _items;
 
+    // Parses configuration only. Item ids are NOT checked against the item store here:
+    // OnAfterConfigLoad runs while the world is still starting up, several seconds before
+    // ObjectMgr loads item templates, so every lookup at this point returns nullptr and
+    // every configured id would be discarded as "does not exist".
     void LoadConfig()
     {
         _enabled = sConfigMgr->GetOption<bool>("LootMultiplier.Enable", false);
@@ -39,17 +43,30 @@ namespace
                 continue;
             }
 
-            // A configured id that no longer exists is worth saying out loud rather
-            // than silently doing nothing, since the symptom is "my setting had no effect".
-            if (!sObjectMgr->GetItemTemplate(*itemId))
+            _items.insert(*itemId);
+        }
+    }
+
+    // Drops configured ids that no ItemTemplate backs. A configured id that does not exist
+    // is worth saying out loud rather than silently doing nothing, since the symptom is
+    // "my setting had no effect". Only call once item templates are loaded.
+    void ValidateItems()
+    {
+        for (std::unordered_set<uint32>::iterator itr = _items.begin(); itr != _items.end();)
+        {
+            if (sObjectMgr->GetItemTemplate(*itr))
             {
-                LOG_WARN("module", "mod-loot-multiplier: item {} in LootMultiplier.Items does not exist, skipped.", *itemId);
+                ++itr;
                 continue;
             }
 
-            _items.insert(*itemId);
+            LOG_WARN("module", "mod-loot-multiplier: item {} in LootMultiplier.Items does not exist, skipped.", *itr);
+            itr = _items.erase(itr);
         }
+    }
 
+    void ReportState()
+    {
         if (_enabled && (_multiplier <= 1 || _items.empty()))
         {
             LOG_WARN("module", "mod-loot-multiplier: enabled but inert (multiplier={}, items={}).", _multiplier, _items.size());
@@ -63,19 +80,43 @@ namespace
 class LootMultiplierWorldScript : public WorldScript
 {
 public:
+    // The hook list must stay explicit and minimal. Passing no list at all makes the
+    // base constructor enable EVERY hook of this script type, which is not what this
+    // module wants and, for MiscScript, is actively harmful (see below).
     LootMultiplierWorldScript() : WorldScript("LootMultiplierWorldScript", {
-        WORLDHOOK_ON_AFTER_CONFIG_LOAD
+        WORLDHOOK_ON_AFTER_CONFIG_LOAD,
+        WORLDHOOK_ON_STARTUP
     }) { }
 
-    void OnAfterConfigLoad(bool /*reload*/) override
+    void OnAfterConfigLoad(bool reload) override
     {
         LoadConfig();
+
+        // A cold boot has no item templates yet, so validation waits for OnStartup.
+        // A runtime `.reload config` happens with the world already up, and is the only
+        // path that can validate immediately.
+        if (reload)
+        {
+            ValidateItems();
+            ReportState();
+        }
+    }
+
+    void OnStartup() override
+    {
+        ValidateItems();
+        ReportState();
     }
 };
 
 class LootMultiplierMiscScript : public MiscScript
 {
 public:
+    // Do not drop this hook list. MiscScript's constructor treats an empty list as
+    // "enable all hooks", which would register this script for MISCHOOK_ON_DESTRUCT_GROUP
+    // among others. Group destructors run during process teardown, after ScriptMgr::Unload
+    // has deleted every script object, and the dispatcher does not clear its hook index on
+    // unload - so the shutdown path dispatches through a freed object and segfaults.
     LootMultiplierMiscScript() : MiscScript("LootMultiplierMiscScript", {
         MISCHOOK_ON_AFTER_LOOT_TEMPLATE_PROCESS
     }) { }
